@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wesley Dang — Coaching Application</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0A0A0C;
+    --bg-raised: #141416;
+    --ink: #F5F1E6;
+    --ink-dim: #8C8A80;
+    --accent: #C9A227;
+    --accent-ink: #0A0A0C;
+    --line: #26241C;
+    --danger: #C24A3C;
+    --radius: 2px;
+    --display: 'Bebas Neue', sans-serif;
+    --body: 'Inter', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+  }
+  .progress-track{
+    position:fixed; top:0; left:0; right:0; height:3px; background:var(--line); z-index:50;
+  }
+  .progress-fill{
+    height:100%; width:0%; background:var(--accent); transition:width .35s ease;
+  }
+  .wrap{
+    max-width:640px; margin:0 auto; padding:64px 24px 120px;
+    min-height:100vh; display:flex; flex-direction:column; justify-content:center;
+  }
+  .step{ display:none; animation:rise .45s ease; }
+  .step.active{ display:block; }
+  @keyframes rise{ from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:translateY(0);} }
+
+  .eyebrow{
+    font-family:var(--body); font-size:12px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--accent); font-weight:600; margin:0 0 14px;
+  }
+  h1.hero-name{
+    font-family:var(--display); font-weight:400; line-height:.92;
+    font-size:clamp(42px, 9vw, 76px); margin:0 0 6px; color:var(--ink); letter-spacing:.01em;
+  }
+  .hero-tagline{
+    font-size:19px; color:var(--ink-dim); line-height:1.5; margin:0 0 22px; max-width:52ch;
+  }
+  .proof-line{
+    display:inline-block; font-size:13px; color:var(--accent); border:1px solid var(--accent);
+    padding:6px 12px; border-radius:100px; margin-bottom:36px; font-weight:600; letter-spacing:.02em;
+  }
+  .q-label{
+    font-family:var(--display); font-weight:400; font-size:clamp(24px,4.4vw,32px);
+    line-height:1.2; margin:0 0 8px; color:var(--ink); letter-spacing:.01em;
+  }
+  .q-sub{ color:var(--ink-dim); font-size:14.5px; margin:0 0 28px; line-height:1.5; }
+
+  .options{ display:flex; flex-direction:column; gap:10px; margin-bottom:32px; }
+  .opt{
+    display:flex; align-items:center; gap:14px; padding:16px 18px; border:1px solid var(--line);
+    border-radius:var(--radius); cursor:pointer; background:var(--bg-raised); transition:border-color .15s, background .15s;
+  }
+  .opt:hover{ border-color:var(--accent); }
+  .opt input{ display:none; }
+  .opt .dot{
+    width:18px; height:18px; border-radius:50%; border:1.5px solid var(--ink-dim); flex:none;
+    position:relative; transition:border-color .15s;
+  }
+  .opt input:checked ~ .dot{ border-color:var(--accent); }
+  .opt input:checked ~ .dot::after{
+    content:''; position:absolute; inset:3px; border-radius:50%; background:var(--accent);
+  }
+  .opt.selected{ border-color:var(--accent); background:color-mix(in srgb, var(--accent) 10%, var(--bg-raised)); }
+  .opt span.txt{ font-size:15.5px; color:var(--ink); font-weight:500; }
+
+  input[type=text], input[type=email], textarea{
+    width:100%; background:var(--bg-raised); border:1px solid var(--line); color:var(--ink);
+    font-family:var(--body); font-size:16px; padding:15px 16px; border-radius:var(--radius);
+    margin-bottom:16px; outline:none; transition:border-color .15s;
+  }
+  input:focus, textarea:focus{ border-color:var(--accent); }
+  textarea{ min-height:140px; resize:vertical; line-height:1.5; }
+  label.field-label{ display:block; font-size:13px; color:var(--ink-dim); margin:0 0 8px; font-weight:600; letter-spacing:.02em; text-transform:uppercase; }
+  .char-count{ font-size:12.5px; color:var(--ink-dim); margin:-10px 0 22px; text-align:right; }
+  .char-count.ok{ color:var(--accent); }
+
+  .nav-row{ display:flex; gap:12px; align-items:center; margin-top:8px; }
+  button.btn{
+    font-family:var(--body); font-weight:700; font-size:15.5px; letter-spacing:.01em;
+    padding:16px 28px; border-radius:var(--radius); border:none; cursor:pointer;
+    background:var(--accent); color:var(--accent-ink); transition:transform .12s ease, opacity .15s;
+  }
+  button.btn:disabled{ opacity:.35; cursor:not-allowed; }
+  button.btn:not(:disabled):hover{ transform:translateY(-1px); }
+  button.btn:focus-visible, .opt input:focus-visible ~ .dot{ outline:2px solid var(--accent); outline-offset:3px; }
+  button.btn-ghost{
+    background:none; border:1px solid var(--line); color:var(--ink-dim); font-weight:600;
+    padding:16px 22px; border-radius:var(--radius); cursor:pointer; font-family:var(--body); font-size:14.5px;
+  }
+  button.btn-ghost:hover{ border-color:var(--ink-dim); color:var(--ink); }
+  .step-counter{ font-size:12.5px; color:var(--ink-dim); margin-bottom:18px; font-weight:600; letter-spacing:.05em; }
+
+  .result-badge{
+    font-family:var(--display); font-size:clamp(32px,6vw,48px); line-height:1.05; margin:0 0 16px; letter-spacing:.01em;
+  }
+  .result-copy{ color:var(--ink-dim); font-size:16px; line-height:1.6; margin:0 0 30px; max-width:52ch; }
+  .fine-print{ font-size:12.5px; color:var(--ink-dim); margin-top:28px; line-height:1.6; opacity:.8; }
+  .selfsell-prompt{
+    background:var(--bg-raised); border:1px solid var(--line); border-radius:var(--radius);
+    padding:18px 20px; margin-bottom:20px; font-size:14.5px; color:var(--ink-dim); line-height:1.6;
+  }
+  .selfsell-prompt b{ color:var(--ink); }
+</style>
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<div class="wrap">
+
+  <!-- STEP 0: HERO -->
+  <div class="step active" data-step="0">
+    <p class="eyebrow">Coaching Application — Athletes</p>
+    <h1 class="hero-name">Wesley Dang</h1>
+    <p class="hero-tagline">IFBB Pro coaching for lifters serious about building a competitive, stage-ready physique.</p>
+    <div class="proof-line">IFBB Pro Coach</div>
+    <div class="nav-row">
+      <button class="btn" onclick="goTo(1)">Start Application</button>
+    </div>
+    <p class="fine-print">Takes about 3 minutes. Applications are reviewed individually — this isn't for everyone, and that's on purpose.</p>
+  </div>
+
+  <!-- STEP 1: CONTACT -->
+  <div class="step" data-step="1">
+    <p class="step-counter">STEP 1 OF 7</p>
+    <p class="q-label">Where should we send your response?</p>
+    <p class="q-sub">No spam, no lists you didn't ask for — just what happens next with your application.</p>
+    <label class="field-label">Full name</label>
+    <input type="text" id="fullName" placeholder="Jordan Rivera" required>
+    <label class="field-label">Email</label>
+    <input type="email" id="email" placeholder="jordan@email.com" required>
+    <label class="field-label">Instagram handle (optional)</label>
+    <input type="text" id="handle" placeholder="@jordan.trains">
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(0)">Back</button>
+      <button class="btn" id="btn1" onclick="validateStep1()" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 2: CURRENT SITUATION -->
+  <div class="step" data-step="2">
+    <p class="step-counter">STEP 2 OF 7</p>
+    <p class="q-label">Where are you right now?</p>
+    <p class="q-sub">Be honest — this isn't a test, it just tells us where to start.</p>
+    <div class="options" id="opts2">
+      <label class="opt"><input type="radio" name="situation" value="0"><span class="dot"></span><span class="txt">Just getting started, not training consistently</span></label>
+      <label class="opt"><input type="radio" name="situation" value="1"><span class="dot"></span><span class="txt">I train, but I've plateaued or I'm spinning my wheels</span></label>
+      <label class="opt"><input type="radio" name="situation" value="2"><span class="dot"></span><span class="txt">I'm consistent and want to push into a new level</span></label>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(1)">Back</button>
+      <button class="btn" id="btn2" onclick="lockStep(2,3)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 3: GOAL -->
+  <div class="step" data-step="3">
+    <p class="step-counter">STEP 3 OF 7</p>
+    <p class="q-label">What's the outcome you actually want?</p>
+    <p class="q-sub">Pick the one that matters most — tell us where you're headed next.</p>
+    <div class="options" id="opts3">
+      <label class="opt"><input type="radio" name="goal" value="0"><span class="dot"></span><span class="txt">Get stage-ready for an upcoming show</span></label>
+      <label class="opt"><input type="radio" name="goal" value="1"><span class="dot"></span><span class="txt">Improve my posing and presentation</span></label>
+      <label class="opt"><input type="radio" name="goal" value="2"><span class="dot"></span><span class="txt">Build a competitive off-season physique</span></label>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(2)">Back</button>
+      <button class="btn" id="btn3" onclick="lockStep(3,4)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 4: TIMELINE -->
+  <div class="step" data-step="4">
+    <p class="step-counter">STEP 4 OF 7</p>
+    <p class="q-label">When do you want this handled?</p>
+    <div class="options" id="opts4">
+      <label class="opt"><input type="radio" name="urgency" value="0"><span class="dot"></span><span class="txt">Just researching options for now</span></label>
+      <label class="opt"><input type="radio" name="urgency" value="1"><span class="dot"></span><span class="txt">Looking to start in the next 1–3 months</span></label>
+      <label class="opt"><input type="radio" name="urgency" value="2"><span class="dot"></span><span class="txt">Ready to start now — I'm done waiting</span></label>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(3)">Back</button>
+      <button class="btn" id="btn4" onclick="lockStep(4,5)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 5: INVESTMENT -->
+  <div class="step" data-step="5">
+    <p class="step-counter">STEP 5 OF 7</p>
+    <p class="q-label">This is a paid 1:1 coaching program.</p>
+    <p class="q-sub">What's realistic for you to invest monthly in getting this right?</p>
+    <div class="options" id="opts5">
+      <label class="opt"><input type="radio" name="invest" value="0"><span class="dot"></span><span class="txt">I'm not in a position to invest in coaching right now</span></label>
+      <label class="opt"><input type="radio" name="invest" value="1"><span class="dot"></span><span class="txt">Under $150/month</span></label>
+      <label class="opt"><input type="radio" name="invest" value="2"><span class="dot"></span><span class="txt">$150–400/month</span></label>
+      <label class="opt"><input type="radio" name="invest" value="3"><span class="dot"></span><span class="txt">$400+/month — I invest in myself</span></label>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(4)">Back</button>
+      <button class="btn" id="btn5" onclick="lockStep(5,6)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 6: COMMITMENT -->
+  <div class="step" data-step="6">
+    <p class="step-counter">STEP 6 OF 7</p>
+    <p class="q-label">How committed are you, really?</p>
+    <p class="q-sub">No judgment either way — we just need to know before we get on a call.</p>
+    <div class="options" id="opts6">
+      <label class="opt"><input type="radio" name="commit" value="1"><span class="dot"></span><span class="txt">Honestly not sure I can stay consistent</span></label>
+      <label class="opt"><input type="radio" name="commit" value="3"><span class="dot"></span><span class="txt">I'll show up most of the time</span></label>
+      <label class="opt"><input type="radio" name="commit" value="5"><span class="dot"></span><span class="txt">Nothing is stopping me — I show up no matter what</span></label>
+    </div>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(5)">Back</button>
+      <button class="btn" id="btn6" onclick="lockStep(6,7)" disabled>Continue</button>
+    </div>
+  </div>
+
+  <!-- STEP 7: SELF-SELL -->
+  <div class="step" data-step="7">
+    <p class="step-counter">STEP 7 OF 7 — LAST ONE</p>
+    <p class="q-label">Make your case.</p>
+    <div class="selfsell-prompt">
+      Spots with Wesley Dang are limited and reviewed by hand each month. <b>In your own words</b> — why should you be one of the people accepted? What makes you different from someone who applies and quits in week two, and what will it cost you if you don't commit to this now?
+    </div>
+    <textarea id="selfSell" placeholder="Type your answer here..." oninput="checkSelfSell()"></textarea>
+    <p class="char-count" id="charCount">0 / 40 characters minimum</p>
+    <div class="nav-row">
+      <button class="btn-ghost" onclick="goTo(6)">Back</button>
+      <button class="btn" id="btn7" onclick="submitApp()" disabled>Submit Application</button>
+    </div>
+  </div>
+
+  <!-- STEP 8A: QUALIFIED -->
+  <div class="step" data-step="8a">
+    <p class="eyebrow">Application Approved</p>
+    <p class="result-badge">You're in — let's get you on the calendar.</p>
+    <p class="result-copy">Based on your answers, you look like a strong fit for Wesley Dang's program. Grab a time below for a short call to confirm details and get you started.</p>
+    <div class="nav-row">
+      <a class="btn" href="#" id="bookingLink" style="text-decoration:none; display:inline-block;">Book Your Call</a>
+    </div>
+    <p class="fine-print">Replace the booking link in this file with your real Calendly / GHL calendar URL before publishing.</p>
+  </div>
+
+  <!-- STEP 8B: NOT YET -->
+  <div class="step" data-step="8b">
+    <p class="eyebrow">Application Received</p>
+    <p class="result-badge">Not quite a fit right now.</p>
+    <p class="result-copy">Based on your answers, this program isn't the right move for you today — either the timing or the investment doesn't line up yet, and that's okay. Keep building and revisit this when it does.</p>
+    <div class="nav-row">
+      <a class="btn" href="#" id="waitlistLink" style="text-decoration:none; display:inline-block;">Join the Free List Instead</a>
+    </div>
+    <p class="fine-print">Replace the link in this file with a free resource, newsletter, or waitlist opt-in before publishing.</p>
+  </div>
+
+</div>
+
+<script>
+  const state = { situation:null, goal:null, urgency:null, invest:null, commit:null };
+
+  function goTo(step){
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+    document.querySelector('.step[data-step="'+step+'"]').classList.add('active');
+    const stepsOrder = ['0','1','2','3','4','5','6','7','8a','8b'];
+    const idx = stepsOrder.indexOf(String(step));
+    const pct = Math.min(100, Math.round((idx/7)*100));
+    document.getElementById('progressFill').style.width = pct + '%';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  document.getElementById('fullName').addEventListener('input', validateStep1);
+  document.getElementById('email').addEventListener('input', validateStep1);
+  function validateStep1(){
+    const name = document.getElementById('fullName').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const valid = name.length > 1 && /\S+@\S+\.\S+/.test(email);
+    document.getElementById('btn1').disabled = !valid;
+    if(valid && event && event.type==='click'){ goTo(2); }
+  }
+
+  function wireOptions(stepNum, key){
+    const container = document.getElementById('opts'+stepNum);
+    if(!container) return;
+    container.querySelectorAll('.opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        container.querySelectorAll('.opt').forEach(o => o.classList.remove('selected'));
+        opt.classList.add('selected');
+        const input = opt.querySelector('input');
+        input.checked = true;
+        state[key] = Number(input.value);
+        document.getElementById('btn'+stepNum).disabled = false;
+      });
+    });
+  }
+  wireOptions(2,'situation');
+  wireOptions(3,'goal');
+  wireOptions(4,'urgency');
+  wireOptions(5,'invest');
+  wireOptions(6,'commit');
+
+  function lockStep(current, next){
+    goTo(next);
+  }
+
+  function checkSelfSell(){
+    const val = document.getElementById('selfSell').value.trim();
+    const counter = document.getElementById('charCount');
+    counter.textContent = val.length + ' / 40 characters minimum';
+    counter.classList.toggle('ok', val.length >= 40);
+    document.getElementById('btn7').disabled = val.length < 40;
+  }
+
+  function submitApp(){
+    // Simple additive qualification score — tune thresholds as needed.
+    const investScore = state.invest === null ? 0 : state.invest;
+    const commitScore = state.commit === null ? 0 : state.commit;
+    const urgencyScore = state.urgency === null ? 0 : state.urgency;
+    const total = investScore + commitScore + urgencyScore;
+
+    const qualified = investScore >= 1 && commitScore >= 3 && total >= 6;
+
+    // Hook point: send `state` + form fields to your CRM / webhook / Zapier here.
+    // fetch('YOUR_WEBHOOK_URL', { method:'POST', body: JSON.stringify({...state,
+    //   name: document.getElementById('fullName').value,
+    //   email: document.getElementById('email').value,
+    //   handle: document.getElementById('handle').value,
+    //   selfSell: document.getElementById('selfSell').value }) });
+
+    goTo(qualified ? '8a' : '8b');
+  }
+</script>
+</body>
+</html>
